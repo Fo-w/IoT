@@ -48,6 +48,8 @@ import { StringItemsOption } from "@shared/components/string-items-list.componen
 import { BaseData } from "@shared/models/base-data";
 import { CalculatedFieldFormService } from '@core/services/calculated-field-form.service';
 import { EntitySelectComponent } from '@shared/components/entity/entity-select.component';
+import { EntitySubTypeListComponent } from '@shared/components/entity/entity-subtype-list.component';
+import { EntityListComponent } from '@shared/components/entity/entity-list.component';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { AssetInfo } from '@shared/models/asset.models';
 import { DeviceInfo } from '@shared/models/device.models';
@@ -77,6 +79,8 @@ export interface AlarmRuleDialogData {
 export class AlarmRuleDialogComponent extends DialogComponent<AlarmRuleDialogComponent, CalculatedFieldAlarmRule> {
 
   @ViewChild('entitySelect') entitySelect!: EntitySelectComponent;
+  @ViewChild(EntitySubTypeListComponent) entitySubtypeList: EntitySubTypeListComponent;
+  @ViewChild(EntityListComponent) entityList: EntityListComponent;
 
   fieldFormGroup: FormGroup ;
 
@@ -142,7 +146,8 @@ export class AlarmRuleDialogComponent extends DialogComponent<AlarmRuleDialogCom
         debounceTime(50),
         takeUntilDestroyed()
       ).subscribe(([entityId, name]) => {
-        this.disabledArguments = Array.isArray(entityId) ? !entityId.length : !entityId || !name?.length;
+        const hasEntity = Array.isArray(entityId) ? !!entityId.length : !!entityId;
+        this.disabledArguments = !hasEntity || !name?.length;
         this.argsEntityId = Array.isArray(entityId) ? entityId.map(id => ({ entityType: this.entityTypeControl.value, id })) : entityId;
         const argsControl = this.fieldFormGroup.get('configuration.arguments')!;
         if (this.disabledArguments) {
@@ -209,6 +214,8 @@ export class AlarmRuleDialogComponent extends DialogComponent<AlarmRuleDialogCom
       this.fieldFormGroup.get('name').markAsTouched();
       this.fieldFormGroup.get('entityId')?.markAsTouched();
       this.entitySelect?.entityAutocompleteMarkAsTouched();
+      this.entitySubtypeList?.markAsTouched();
+      this.entityList?.markAsTouched();
     }
   }
 

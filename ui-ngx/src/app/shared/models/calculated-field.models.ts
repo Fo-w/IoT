@@ -538,12 +538,10 @@ export const getCalculatedFieldCurrentEntityFilter = (entityName: string, entity
       : { type: AliasFilterType.deviceType, deviceTypes: profileNames };
   }
 
-  if (Array.isArray(entityId)) {
-    return entityId.length === 1
-      ? { type: AliasFilterType.singleEntity, singleEntity: entityId[0] }
-      : { type: AliasFilterType.entityList, entityType, entityList: entityId.map(value => value.id) };
+  if (Array.isArray(entityId) && entityId.length > 1) {
+    return { type: AliasFilterType.entityList, entityType, entityList: entityId.map(value => value.id) };
   }
-  return { type: AliasFilterType.singleEntity, singleEntity: entityId };
+  return { type: AliasFilterType.singleEntity, singleEntity: Array.isArray(entityId) ? entityId[0] : entityId };
 }
 
 export const debugCfActionEnabled = (cf: CalculatedField) => {
